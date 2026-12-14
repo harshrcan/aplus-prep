@@ -1,5 +1,5 @@
 /* Offline cache. Bump VERSION when files change. Cloud sync calls (supabase.co) always go to the network. */
-const VERSION = 'aplus-v1';
+const VERSION = 'aplus-v2';
 const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'js/data/core1-days1-7.js', 'js/data/core1-days8-14.js', 'js/data/core2-days15-21.js', 'js/data/core2-days22-28.js', 'js/data/decks.js', 'js/data/tickets.js',
   'js/core.js', 'js/engine.js', 'js/pages.js'];

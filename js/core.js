@@ -67,7 +67,7 @@
     { k: 'lab', t: 'Ticket lab / PBQ', m: 20 },
     { k: 'review', t: 'Fix mistakes + recall', m: 10 }
   ];
-  AP.markBlock = (k) => { const r = AP.dayRec(AP.curDay()); if (!r.blocks[k]) { r.blocks[k] = true; AP.save(); AP.toast('Block done: <b>' + AP.BLOCKS.find((b) => b.k === k).t + '</b>', 'ok'); } };
+  AP.markBlock = () => {}; // daily blocks removed in the simple UI
 
   /* ---------- active-time tracking ---------- */
   let lastAct = Date.now();

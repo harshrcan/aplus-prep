@@ -29,7 +29,7 @@
       if (!ex.ctx) return '';
       const s = AP.ticket(ex.ctx); if (!s) return '';
       const open = idx === 0 || items[idx - 1].ctx !== ex.ctx;
-      return `<details class="card tight" ${open ? 'open' : ''}><summary class="dim" style="cursor:pointer">${ICON.ticket} Ticket <b>#${esc(s.id.toUpperCase())}</b> · ${esc(s.title)}</summary><div class="ticket" style="margin-top:10px">${esc(s.text)}</div></details>`;
+      return `<details class="card tight" ${open ? 'open' : ''}><summary>The ticket</summary><div class="ticket" style="margin-top:10px">${esc(s.text)}</div></details>`;
     }
     function render() {
       answered = false; cur = items[idx];
@@ -109,7 +109,7 @@
       const verdict = r.score >= 1 ? 'Correct.' : note === 'typo' ? 'Almost: one-character slip. Counted as half.' : r.score > 0 ? 'Partly right.' : 'Not quite.';
       const showAns = ex.t === 'fill' || ex.t === 'multi' ? r.score < 1 || ex.a.length > 1 : false;
       const others = ex.t === 'fill' && ex.a.length > 1 ? `<div class="dim" style="font-size:.88em">Also accepted: ${ex.a.filter((x) => x !== best).map(esc).join(' · ')}</div>` : '';
-      const link = ex.src && ex.src.lesson && opt.mode !== 'lesson' ? `<a href="#/lesson/${ex.src.lesson}" class="dim" style="font-size:.88em">Review Day ${ex.src.lesson} →</a>` : '';
+      const link = ex.src && ex.src.lesson && opt.mode !== 'lesson' ? `<a href="#/learn/${ex.src.lesson}" class="dim" style="font-size:.88em">Review Day ${ex.src.lesson} →</a>` : '';
       el.querySelector('#fb').innerHTML = `<div class="feedback ${cls}"><div class="verdict">${verdict}</div>
         ${note && note !== 'typo' ? `<div class="dim" style="font-size:.9em;margin-bottom:6px">${esc(note)}</div>` : ''}
         ${showAns && best ? `<div class="ans">${esc(best)}</div>` : ''}${extra}${others}
@@ -133,7 +133,7 @@
       const secHtml = Object.keys(secs).length ? `<div class="card"><h4>By domain</h4>${Object.entries(secs).sort().map(([k, [a, b]]) => { const p = Math.round((a / b) * 100); return `<div class="dom-bar"><span>${esc(k)}</span><b style="color:${p >= 75 ? 'var(--ok)' : p >= 60 ? 'var(--warn)' : 'var(--bad)'}">${p}% <span class="dim" style="font-weight:400">(${a % 1 ? a.toFixed(1) : a}/${b})</span></b><div class="progress ${p >= 75 ? 'ok' : ''}"><i style="width:${p}%"></i></div></div>`; }).join('')}</div>` : '';
       const gaps = {};
       wrong.forEach((r) => { if (r.ex.src && r.ex.src.lesson) gaps[r.ex.src.lesson] = (gaps[r.ex.src.lesson] || 0) + 1; });
-      const gapHtml = Object.keys(gaps).length ? `<div class="card"><h4>Gap report</h4>${Object.entries(gaps).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([d, c]) => `<div class="list-row"><div class="grow"><b>Day ${d}</b> · ${esc(AP.lesson(d).title)}</div><span class="pill bad">${c}</span><a class="btn sm" href="#/lesson/${d}">Review</a></div>`).join('')}</div>` : '';
+      const gapHtml = Object.keys(gaps).length ? `<div class="card"><h4>Gap report</h4>${Object.entries(gaps).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([d, c]) => `<div class="list-row"><div class="grow"><b>Day ${d}</b> · ${esc(AP.lesson(d).title)}</div><span class="pill bad">${c}</span><a class="btn sm" href="#/learn/${d}">Review</a></div>`).join('')}</div>` : '';
       let head;
       if (opt.exam) {
         const sc = AP.scaled(pct), pass = opt.exam.pass, ok = sc >= pass;
@@ -164,31 +164,29 @@
     let q;
     if (opt.cram) q = shuffle(d.cards);
     else { const due = d.cards.filter((c) => S.srs[c.id] && S.srs[c.id].due <= Date.now()).sort((a, b) => S.srs[a.id].due - S.srs[b.id].due); const nw = d.cards.filter((c) => !S.srs[c.id]).slice(0, opt.newMax ?? 20); q = due.concat(nw); }
-    if (!q.length) { el.innerHTML = `<div class="empty"><p>Nothing due in <b>${esc(d.name)}</b> right now.</p>${d.id !== 'all' ? `<a class="btn" href="#/cards/${d.id}?cram=1">Cram the whole deck anyway</a> ` : ''}<a class="btn ghost" href="#/cards">All decks</a></div>`; return; }
+    if (!q.length) { el.innerHTML = `<div class="empty"><p>Nothing due in <b>${esc(d.name)}</b> right now. Come back tomorrow.</p>${d.id !== 'all' ? `<a class="btn" href="#/cards/${d.id}?cram=1">Review the whole deck anyway</a>` : ''}<p><a href="#/learn">Back to Learn</a></p></div>`; return; }
     let i = 0, flipped = false, done = 0, again = 0;
     const startN = q.length;
-    const keyH = (e) => { if (!el.querySelector('.fc')) return; if (e.key === ' ') { e.preventDefault(); flip(); } else if (flipped && /^[1-4]$/.test(e.key)) rate(+e.key - 1); };
+    const keyH = (e) => { if (!el.querySelector('.fc')) return; if (e.key === ' ') { e.preventDefault(); flip(); } else if (flipped && /^[1-3]$/.test(e.key)) rate([0, 2, 3][+e.key - 1]); };
     addEventListener('keydown', keyH); AP.cleanups.push(() => removeEventListener('keydown', keyH));
     const rev = () => S.dir === 'rev';
     function render() {
       flipped = false; const c = q[i];
       const front = rev() ? c.b : c.f, back = rev() ? c.f : c.b;
-      el.innerHTML = `<div class="ex-wrap"><div class="ex-head"><a class="icon-btn" href="#/cards" aria-label="Back">✕</a><div class="progress"><i style="width:${Math.round((done / (startN + again)) * 100)}%"></i></div><span class="ex-count">${q.length - i} left</span></div>
-        <div class="row between" style="margin-bottom:6px"><span class="dim">${esc(d.name)}${opt.cram ? ' · cram' : ''}</span><button class="btn sm ghost" data-a="dir">${rev() ? 'Meaning → term' : 'Term → meaning'}</button></div>
-        <div class="fc-stage"><div class="fc" id="fc"><div class="fc-face"><div class="fc-main" ${rev() ? 'style="font-size:1.15rem;line-height:1.45"' : ''}>${esc(front)}</div><div class="fc-tap">tap to flip · space</div></div>
-        <div class="fc-face fc-back"><div class="fc-main" ${rev() ? 'style="font-size:1.6rem"' : ''}>${esc(back)}</div><div class="fc-sub">${esc(front)}</div></div></div></div>
-        <div id="rate"><button class="btn block pri" data-a="flip">Show answer</button></div></div>`;
+      el.innerHTML = `<div class="ex-wrap"><div class="ex-head"><button class="icon-btn" data-a="close" aria-label="Close">✕</button><div class="progress"><i style="width:${Math.round((done / (startN + again)) * 100)}%"></i></div><span class="ex-count">${q.length - i} left</span></div>
+        <div class="fc" id="fc"><div class="fc-q">${esc(front)}</div><div class="fc-a" id="fca" hidden><div class="fc-line"></div>${esc(back)}</div></div>
+        <div id="rate"><button class="btn block pri" data-a="flip">Show answer</button></div>
+        <div style="text-align:center;margin-top:14px"><button class="btn sm ghost" data-a="dir">${rev() ? 'Showing meaning first' : 'Showing term first'} · switch</button></div></div>`;
       el.querySelector('#fc').onclick = flip;
       el.querySelector('[data-a=flip]').onclick = flip;
+      el.querySelector('[data-a=close]').onclick = () => (opt.onQuit ? opt.onQuit() : history.back());
       el.querySelector('[data-a=dir]').onclick = () => { S.dir = rev() ? '' : 'rev'; AP.save(); render(); };
     }
     function flip() {
-      const fc = el.querySelector('#fc'); if (!fc) return;
-      flipped = !flipped; fc.classList.toggle('flip', flipped);
-      if (flipped) {
-        el.querySelector('#rate').innerHTML = `<div class="rate"><button class="btn again" data-g="0">Again<small>1</small></button><button class="btn" data-g="1">Hard<small>2</small></button><button class="btn good" data-g="2">Good<small>3</small></button><button class="btn easy" data-g="3">Easy<small>4</small></button></div>`;
-        $$('[data-g]', el).forEach((b) => (b.onclick = () => rate(+b.dataset.g)));
-      }
+      if (flipped) return; const a = el.querySelector('#fca'); if (!a) return;
+      flipped = true; a.hidden = false;
+      el.querySelector('#rate').innerHTML = `<div class="rate"><button class="btn again" data-g="0">Again</button><button class="btn good" data-g="2">Got it</button><button class="btn easy" data-g="3">Easy</button></div>`;
+      $$('[data-g]', el).forEach((b) => (b.onclick = () => rate(+b.dataset.g)));
     }
     function rate(g) {
       const c = q[i]; AP.rate(c, g); done++;
@@ -201,7 +199,7 @@
       if (done >= 15) AP.markBlock('cards');
       const st = d.id === 'all' ? null : AP.deckStats(d);
       el.innerHTML = `<div class="ex-wrap"><div class="card" style="text-align:center;padding:28px"><div class="eyebrow">${esc(d.name)}</div><div class="sum-big">${done}</div><div class="dim">reviews · ${again} relearned</div>${st ? `<p>Learned (box 3+): <b>${st.learned}</b> / ${st.total}</p>` : ''}</div>
-        <div class="row"><a class="btn pri" href="#/cards">All decks</a>${d.id !== 'all' ? '<button class="btn" data-a="cram">Cram again</button>' : ''}</div></div>`;
+        <div class="row"><a class="btn pri" href="#/learn">Back to Learn</a>${d.id !== 'all' ? '<button class="btn" data-a="cram">Review again</button>' : ''}</div></div>`;
       const cb = el.querySelector('[data-a=cram]'); if (cb) cb.onclick = () => AP.runCards(Object.assign({}, opt, { cram: true }));
     }
     render();

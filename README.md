@@ -1,14 +1,13 @@
-https://harshrcan.github.io/aplus-prep/
 # CompTIA A+ Prep (220-1201 + 220-1202)
+https://harshrcan.github.io/aplus-prep/
 
-A 28-day CompTIA A+ study plan as a static web app. No build step. Works on phones (installable, offline after first load).
 
-- 28 lessons: Days 1–14 Core 1, Days 15–28 Core 2. Each has an explanation page with tables, exam traps and "know cold" facts, a concept map, a flashcard deck and ~18 questions
-- 533 questions: single-answer MCQ, choose-two/three, type-the-answer (ports, commands), PBQ-style ordering and matching. Every answer explained, misses saved until cleared, flag for review
-- 18 help-desk tickets (scenario questions)
-- 618 flashcards with spaced repetition: daily decks plus ports, acronyms, Windows commands/tools, Linux/macOS commands
-- 4 timed mocks: checkpoints on Day 7 and Day 21 (40 Q / 40 min), full Core 1 and Core 2 mocks on Days 14 and 28 (90 Q / 90 min, domain-weighted, PBQs first, estimated 100–900 score)
-- Domain readiness, mastery levels with 1/3/7/14-day retests, exam-date countdown, active study time
+A simple, phone-first CompTIA A+ study app. Static site, no build step. Two tabs:
+
+- **Learn**: 28 days (Days 1–14 Core 1, Days 15–28 Core 2). Each day has the explanation, exam traps, key terms and a summary map. Flashcards with spaced repetition, plus decks for ports, acronyms, Windows and Linux commands.
+- **Test**: quick test, fix-my-mistakes, test one day, 18 help-desk tickets, and 4 timed mock exams scored on the 100–900 scale.
+
+533 questions (multiple choice, choose two/three, type-the-answer, ordering and matching), each with an explanation.
 
 ## Install on your phone
 Open the GitHub Pages link in Safari (iPhone) or Chrome (Android), then Share → Add to Home Screen (iPhone) or menu → Install app (Android).
@@ -21,7 +20,7 @@ Progress saves on the device (`aplus-prep-v1` in localStorage). Cloud sync:
 
 ## Files
 - `js/data/core1-*.js`, `core2-*.js` lessons · `decks.js` flashcards · `tickets.js` scenarios
-- `js/core.js` state, sync, SRS, scoring · `js/engine.js` question runner and flashcards · `js/pages.js` pages and router
+- `js/core.js` state, sync, SRS, scoring · `js/engine.js` question runner and flashcards · `js/pages.js` Learn/Test pages and router · `css/style.css` phone-first styles
 - `sw.js` offline cache (bump `VERSION` after changes) · `manifest.webmanifest` install info
 
 Not affiliated with CompTIA.
